@@ -1,0 +1,24 @@
+{
+  "name": "Minhas Rotas",
+  "short_name": "Minhas Rotas",
+  "description": "Anote suas rotas de entrega e o combustível e veja quanto recebe em cada quinzena. Os dados ficam só no seu celular.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "background_color": "#1d2766",
+  "theme_color": "#1d2766",
+  "categories": ["finance", "productivity", "business"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Lançar combustível", "short_name": "Combustível", "url": "./?aba=comb", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Ver quinzenas", "short_name": "Quinzenas", "url": "./?aba=quinz", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

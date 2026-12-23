@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minhas Rotas</title>
+<meta name="description" content="Anote suas rotas de entrega, o combustível e veja quanto recebe em cada quinzena. Os dados ficam só no seu celular.">
+<meta name="theme-color" content="#1d2766">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minhas Rotas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f9,#0d1230);--card:light-dark(#ffffff,#171e46);--ink:light-dark(#141a3d,#eef0ff);
+--mut:light-dark(#5b6188,#a7acd6);--line:light-dark(#e2e4f0,#2a3263);--navy:#1d2766;--yel:#ffe14d;--yel2:#f5c400;
+--ok:light-dark(#0f7a43,#5be29a);--okbg:light-dark(#e2f6ea,#123a2a);--wait:light-dark(#8a5a00,#ffd46b);--waitbg:light-dark(#fff3cf,#3a2f10);
+--open:light-dark(#1d3fb8,#9fb6ff);--openbg:light-dark(#e5ebff,#1c2a66);
+--fuel:light-dark(#c2410c,#ffa266);--fuel2:#ea580c;--fuel3:#b54308;--fuelbg:light-dark(#ffedd5,#3d2210);--okc:light-dark(#16a34a,#34c76f);
+--bad:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+.hero{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 0;position:relative;overflow:hidden}
+.hero h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#fff}
+.hero p{margin:4px 0 0;color:#c9cff5;font-size:15px}
+.scene{position:relative;height:150px;margin:6px calc(-1 * max(5vw,16px)) 0}
+.city{position:absolute;inset:auto 0 46px 0;height:70px;opacity:.22}
+.road{position:absolute;left:0;right:0;bottom:0;height:46px;background:#141b4d}
+.road::after{content:"";position:absolute;left:0;right:0;top:21px;height:4px;background:repeating-linear-gradient(90deg,var(--yel) 0 28px,transparent 28px 60px);animation:dash 1.1s linear infinite;opacity:.8}
+@keyframes dash{to{background-position:-60px 0}}
+.van{position:absolute;left:50%;bottom:20px;width:230px;margin-left:-115px}
+.van svg{display:block;width:100%;height:auto;animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.van.go{animation:go 1.5s cubic-bezier(.5,0,.5,1)}
+@keyframes go{0%{transform:translateX(0)}45%{transform:translateX(calc(50vw + 260px))}46%{transform:translateX(calc(-50vw - 260px))}100%{transform:translateX(0)}}
+.van.back{animation:back .9s ease-in-out}
+@keyframes back{0%,100%{transform:translateX(0)}30%{transform:translateX(-18px)}60%{transform:translateX(8px)}}
+.pop{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:var(--yel);color:var(--navy);font-weight:900;padding:4px 12px;border-radius:99px;opacity:0;pointer-events:none;white-space:nowrap}
+.pop.show{animation:pop 1.4s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
+main{max-width:620px;margin:0 auto;padding:16px max(4vw,14px)}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -18px rgba(20,26,61,.5)}
+.dateRow{display:flex;align-items:center;gap:8px}
+.icon{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;font-size:22px;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.icon:disabled{opacity:.35;cursor:default}
+.dateBox{flex:1;position:relative;text-align:center}
+.dateBox b{display:block;font-size:19px;font-weight:800;line-height:1.2;text-transform:capitalize}
+.dateBox span{font-size:13px;color:var(--mut)}
+.dateBox input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 2px}
+.sbtn{flex:none;width:64px;height:64px;border-radius:20px;border:2px solid var(--line);background:var(--bg);font-size:36px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.sbtn:active{transform:scale(.94)}
+.sbtn:disabled{opacity:.3;cursor:default}
+.num{flex:1;text-align:center;touch-action:none;user-select:none;cursor:ns-resize;border-radius:18px;padding:4px 0}
+.num strong{display:block;font-size:72px;line-height:1;font-weight:900}
+.num strong.bump{animation:bump .25s ease-out}
+@keyframes bump{50%{transform:scale(1.18)}}
+.num em{font-style:normal;color:var(--mut);font-size:16px;font-weight:700}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin:0 0 10px}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.dots i.on{background:var(--yel2);border-color:var(--yel2)}
+.add{width:100%;min-height:62px;border:0;border-radius:18px;background:var(--yel);color:var(--navy);font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--yel2);transition:transform .1s}
+.add:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yel2)}
+.add:disabled{background:var(--line);color:var(--mut);box-shadow:none;cursor:default}
+.add.sm{min-height:52px;font-size:17px}
+.ghost{width:100%;min-height:50px;border:2px solid var(--line);border-radius:16px;background:transparent;font-weight:800;cursor:pointer;margin-top:10px}
+.ghost.danger{color:var(--bad);border-color:currentColor}
+.ghost.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+button:focus-visible,input:focus-visible+b{outline:3px solid #6f86ff;outline-offset:2px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.qhead h2{margin:0;font-size:18px;font-weight:800}
+.qhead small{color:var(--mut);font-size:14px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0}
+.big div{background:var(--bg);border-radius:16px;padding:12px}
+.big span{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.big b{font-size:clamp(24px,7vw,32px);font-weight:900;white-space:nowrap;line-height:1.15}
+.pay{display:flex;align-items:center;gap:10px;background:var(--openbg);color:var(--open);border-radius:14px;padding:10px 12px;font-weight:700}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:14px}
+.strip button{border:1px solid var(--line);background:transparent;border-radius:12px;min-height:48px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800}
+.strip button.sel{border-color:var(--ink);border-width:2px}
+.strip button.fut{opacity:.35;cursor:default}
+.strip button.pv{border-style:dashed}
+.strip u{display:flex;gap:3px;text-decoration:none}
+.strip u i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.strip u i.on{background:var(--yel2)}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sum div{background:var(--card);border-radius:18px;padding:14px}
+.sum span{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.sum b{font-size:clamp(22px,6.5vw,30px);font-weight:900;white-space:nowrap}
+.sum small{display:block;color:var(--mut);font-size:13px}
+.list{list-style:none;margin:14px 0 0;padding:0}
+.list li{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.list .per{font-weight:800;font-size:17px}
+.list .val{font-weight:900;font-size:20px;text-align:right;white-space:nowrap}
+.list .meta{color:var(--mut);font-size:14px}
+.chip{justify-self:end;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.chip.open{background:var(--openbg);color:var(--open)}.chip.wait{background:var(--waitbg);color:var(--wait)}.chip.ok{background:var(--okbg);color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;display:block!important}
+.note{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 0}
+.liq{margin:-4px 0 12px;color:var(--mut);font-size:14px;font-weight:700}
+.liq s{text-decoration:none;color:var(--fuel)}
+.fh{margin:0 0 4px;font-size:18px;font-weight:800}
+.sub{margin:0 0 6px;color:var(--mut);font-size:14px}
+.money{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:6px 16px;margin:12px 0}
+.money:focus-within{border-color:var(--yel2)}
+.money.f:focus-within{border-color:var(--fuel)}
+.money span{font-size:28px;font-weight:900;color:var(--mut)}
+.money input{flex:1;width:100%;border:0;background:transparent;outline:0;font-size:46px;font-weight:900;line-height:1.2;padding:0}
+.fdate{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.fdate .dateBox{border:1px solid var(--line);border-radius:14px;padding:6px 8px}
+.fuelbtn{background:var(--fuel2);color:#fff;box-shadow:0 4px 0 var(--fuel3)}
+.fuelbtn:active{box-shadow:0 1px 0 var(--fuel3)}
+.bar{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--line);margin:14px 0 12px}
+.bar i{display:block;height:100%}
+.bar .g{background:var(--okc)}.bar .f{background:var(--fuel2)}
+.rows{display:grid;gap:8px;margin-bottom:12px}
+.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.rows div span{color:var(--mut)}
+.rows div b{font-size:20px;font-weight:900;white-space:nowrap}
+.rows .minus b{color:var(--fuel)}
+.rows .tot{border-top:2px dashed var(--line);padding-top:10px}
+.rows .tot span{color:var(--ink);font-weight:900}
+.rows .tot b{font-size:30px;color:var(--ok)}
+.flist{list-style:none;margin:12px 0 0;padding:0}
+.flist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.flist li em{flex:none;width:40px;height:40px;border-radius:12px;background:var(--fuelbg);display:grid;place-items:center;font-style:normal;font-size:20px}
+.flist li span{flex:1;font-weight:700}
+.flist li b{font-weight:900;font-size:18px;color:var(--fuel);white-space:nowrap}
+.flist li button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:20px;cursor:pointer}
+.flist li button.arm{width:auto;padding:0 14px;background:var(--fuel2);border-color:var(--fuel2);color:#fff;font-size:15px;font-weight:800}
+.ferr{color:var(--fuel);font-weight:700;font-size:14px;min-height:21px;margin:-6px 0 6px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:transparent;font-weight:800;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.lbl{display:block;font-weight:800;margin:14px 0 2px}
+.vhist{list-style:none;margin:10px 0 0;padding:0;font-weight:700;color:var(--mut);font-size:14px}
+.vhist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.vhist li b{color:var(--ink)}
+.payrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700}
+.payrow span{flex:1}
+.payrow input{width:76px;min-height:48px;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:20px;font-weight:900}
+.inst{display:flex;align-items:center;gap:12px;background:var(--yel);color:var(--navy);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-weight:800}
+.inst span{flex:1}
+.inst button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:900;cursor:pointer}
+.bkbar{display:block;width:100%;text-align:center;border:1px dashed var(--line);background:transparent;border-radius:14px;padding:10px;color:var(--mut);font-weight:700;font-size:14px;cursor:pointer;margin-bottom:14px}
+.okmsg{color:var(--ok);font-weight:800;font-size:14px;min-height:21px;margin:6px 0 0;text-align:center}
+.welcome h2{margin:0 0 2px;font-size:24px;font-weight:900}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;min-height:56px;border:0;border-radius:16px;background:transparent;font-weight:800;font-size:12px;line-height:1.1;padding:4px 2px;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button i{font-style:normal;font-size:20px;line-height:1}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>Minhas rotas</h1>
+  <p id="sub">Anote suas rotas e veja quanto recebe</p>
+  <div class="scene">
+    <svg class="city" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff"><rect x="0" y="30" width="34" height="40"/><rect x="40" y="10" width="26" height="60"/><rect x="72" y="38" width="40" height="32"/><rect x="118" y="18" width="22" height="52"/><rect x="146" y="44" width="50" height="26"/><rect x="202" y="6" width="30" height="64"/><rect x="238" y="34" width="36" height="36"/><rect x="280" y="22" width="24" height="48"/><rect x="310" y="40" width="44" height="30"/><rect x="360" y="14" width="40" height="56"/></g></svg>
+    <div class="road"></div>
+    <div class="pop" id="pop"></div>
+    <div class="van" id="van">
+      <svg viewBox="0 0 230 112" role="img" aria-label="Van amarela de entregas">
+        <ellipse cx="112" cy="104" rx="98" ry="6" fill="#000" opacity=".35"/>
+        <path d="M14 90 V28 Q14 16 26 16 H136 Q144 16 149 23 L171 50 Q174 53 180 54 L206 58 Q216 60 217 70 V86 Q217 90 213 90 Z" fill="#ffe14d"/>
+        <path d="M14 70 H217 V86 Q217 90 213 90 H14 Z" fill="#f5c400"/>
+        <path d="M14 66 H217 V72 H14 Z" fill="#1d2766"/>
+        <path d="M18 20 H134" stroke="#fff6b8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <path d="M120 24 H137 Q141 24 144 28 L163 51 H120 Z" fill="#24357f"/>
+        <path d="M125 28 L132 28 L126 46 L122 46 Z" fill="#8fa6ff" opacity=".55"/>
+        <path d="M116 22 V88" stroke="#d9b200" stroke-width="2"/>
+        <path d="M76 22 V88" stroke="#d9b200" stroke-width="2"/>
+        <rect x="104" y="56" width="9" height="3" rx="1.5" fill="#1d2766"/>
+        <g transform="translate(36 30)"><rect width="30" height="26" rx="4" fill="#1d2766"/><path d="M0 9 H30 M15 0 V9" stroke="#ffe14d" stroke-width="3"/></g>
+        <path d="M204 60 Q213 61 214 68 L205 67 Z" fill="#fffbe0"/>
+        <rect x="200" y="80" width="20" height="8" rx="3" fill="#1d2766"/>
+        <rect x="10" y="80" width="12" height="8" rx="3" fill="#1d2766"/>
+        <rect x="16" y="36" width="5" height="12" rx="2" fill="#e8462f"/>
+        <circle cx="52" cy="90" r="19" fill="#1d2766"/><circle cx="176" cy="90" r="19" fill="#1d2766"/>
+        <g class="wheel"><circle cx="52" cy="90" r="15" fill="#20242e"/><circle cx="52" cy="90" r="8" fill="#c9cdd8"/><path d="M52 83 V97 M45 90 H59" stroke="#7a8090" stroke-width="2.5"/></g>
+        <g class="wheel"><circle cx="176" cy="90" r="15" fill="#20242e"/><circle cx="176" cy="90" r="8" fill="#c9cdd8"/><path d="M176 83 V97 M169 90 H183" stroke="#7a8090" stroke-width="2.5"/></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="inst" id="instBar" hidden><span>📲 Instale o app no seu celular</span><button id="instBtn">Instalar</button></div>
+
+  <!-- primeira vez -->
+  <section id="tab-setup" hidden>
+    <div class="card welcome">
+      <h2>Bem-vindo! 👋</h2>
+      <p class="sub">Antes de começar, me diga quanto você ganha por rota. Dá pra mudar depois em Ajustes.</p>
+      <label class="money"><span>R$</span><input id="wVal" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor por rota em reais"></label>
+      <span class="lbl">Seu veículo</span>
+      <div class="chips" id="wVeic"></div>
+      <span class="lbl">Quantas rotas você pode fazer por dia?</span>
+      <div class="chips" id="wMax"></div>
+      <p class="ferr" id="wErr" role="status"></p>
+      <button class="add" id="wGo">Começar</button>
+      <p class="note">Seus dados ficam só neste celular. Ninguém mais vê.</p>
+    </div>
+  </section>
+
+  <section id="tab-dia" hidden>
+    <button class="bkbar" id="bkBar" hidden>💾 Faça um backup dos seus dados</button>
+    <div class="card">
+      <div class="dateRow">
+        <button class="icon" id="prev" aria-label="Dia anterior">‹</button>
+        <label class="dateBox"><input type="date" id="date" aria-label="Escolher data"><b id="dateTxt">Hoje</b><span id="dateSub"></span></label>
+        <button class="icon" id="next" aria-label="Próximo dia">›</button>
+      </div>
+      <div class="step"><button class="sbtn" id="minus" aria-label="Tirar uma rota">−</button><div class="num" id="num" role="spinbutton" aria-valuemin="0" tabindex="0"><strong id="n">0</strong><em id="nTxt"></em></div><button class="sbtn" id="plus" aria-label="Somar uma rota">+</button></div>
+      <p class="hint">Toque nas setas ou arraste o número pra cima ou pra baixo</p>
+      <div class="dots" id="dots"></div>
+      <button class="add" id="add">Adicionar rota</button>
+    </div>
+    <div class="card">
+      <div class="qhead"><h2 id="qTitle">Quinzena</h2><small id="qState"></small></div>
+      <div class="big">
+        <div><span>Rotas</span><b id="qN">0</b></div>
+        <div><span>Você recebe</span><b id="qV">R$ 0</b></div>
+      </div>
+      <p class="liq" id="qLiq"></p>
+      <div class="pay" id="qPay">Recebe em —</div>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+  <section id="tab-comb" hidden>
+    <div class="card">
+      <h2 class="fh">⛽ Quanto gastou de combustível?</h2>
+      <label class="money f"><span>R$</span><input id="fVal" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor gasto em reais"></label>
+      <div class="fdate">
+        <button class="icon" id="fPrev" aria-label="Dia anterior">‹</button>
+        <label class="dateBox"><input type="date" id="fDate" aria-label="Dia do abastecimento"><b id="fDateTxt">Hoje</b><span id="fDateSub"></span></label>
+        <button class="icon" id="fNext" aria-label="Próximo dia">›</button>
+      </div>
+      <p class="ferr" id="fErr" role="status"></p>
+      <button class="add fuelbtn" id="fSave">Salvar combustível</button>
+    </div>
+    <div class="card">
+      <div class="qhead"><h2 id="fqTitle">Quinzena</h2><small id="fqState"></small></div>
+      <div class="bar" id="fBar" aria-hidden="true"><i class="g"></i><i class="f"></i></div>
+      <div class="rows">
+        <div><span id="fqRotas">Rotas</span><b id="fqBruto">R$ 0</b></div>
+        <div class="minus"><span>Combustível</span><b id="fqComb">− R$ 0</b></div>
+        <div class="tot"><span>Você recebe</span><b id="fqLiq">R$ 0</b></div>
+      </div>
+      <div class="pay" id="fqPay">Recebe em —</div>
+      <ul class="flist" id="fList"></ul>
+    </div>
+  </section>
+
+  <section id="tab-quinz" hidden>
+    <div class="sum">
+      <div><span>A receber</span><b id="sWait">R$ 0</b><small id="sWaitN"></small></div>
+      <div><span>Próximo pagamento</span><b id="sNext">—</b><small id="sNextV"></small></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section id="tab-cfg" hidden>
+    <div class="card">
+      <h2 class="fh">💰 Valor por rota</h2>
+      <p class="sub" id="cNow"></p>
+      <label class="money"><span>R$</span><input id="cVal" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Novo valor por rota em reais"></label>
+      <div class="fdate">
+        <button class="icon" id="cPrev" aria-label="Dia anterior">‹</button>
+        <label class="dateBox"><input type="date" id="cDate" aria-label="Novo valor vale a partir de"><b id="cDateTxt">A partir de hoje</b><span id="cDateSub"></span></label>
+        <button class="icon" id="cNext" aria-label="Próximo dia">›</button>
+      </div>
+      <p class="ferr" id="cErr" role="status"></p>
+      <button class="add sm" id="cSave">Salvar novo valor</button>
+      <button class="ghost" id="cAll">Usar esse valor em todas as rotas</button>
+      <ul class="vhist" id="cHist"></ul>
+    </div>
+    <div class="card">
+      <h2 class="fh">🚐 Seu trabalho</h2>
+      <span class="lbl">Veículo</span>
+      <div class="chips" id="cVeic"></div>
+      <span class="lbl">Máximo de rotas por dia</span>
+      <div class="chips" id="cMax"></div>
+      <span class="lbl">Controlar combustível</span>
+      <div class="chips" id="cComb"></div>
+      <span class="lbl">Dia do pagamento (no mês seguinte)</span>
+      <div class="payrow"><span>Rotas do dia 1 ao 15</span><input id="cP1" type="number" inputmode="numeric" min="1" max="28" aria-label="Dia do pagamento da primeira quinzena"></div>
+      <div class="payrow"><span>Rotas do dia 16 ao fim do mês</span><input id="cP2" type="number" inputmode="numeric" min="1" max="28" aria-label="Dia do pagamento da segunda quinzena"></div>
+    </div>
+    <div class="card">
+      <h2 class="fh">💾 Backup</h2>
+      <p class="sub">Seus dados ficam só neste celular. Se trocar de celular ou limpar o navegador, eles somem. Guarde um backup no WhatsApp ou no Drive de vez em quando.</p>
+      <p class="sub" id="bkInfo"></p>
+      <button class="add sm" id="bkShare">Enviar backup</button>
+      <button class="ghost" id="bkDown">Baixar arquivo de backup</button>
+      <button class="ghost" id="bkLoad">Restaurar de um backup</button>
+      <input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
+      <div id="bkAsk" hidden>
+        <p class="sub" id="bkAskTxt"></p>
+        <button class="ghost danger" id="bkYes">Sim, trocar pelos dados do backup</button>
+        <button class="ghost" id="bkNo">Cancelar</button>
+      </div>
+      <p class="okmsg" id="bkMsg" role="status"></p>
+    </div>
+    <div class="card">
+      <h2 class="fh">📲 Instalar no celular</h2>
+      <p class="sub" id="iTxt"></p>
+      <button class="add sm" id="iBtn" hidden>Instalar o app</button>
+    </div>
+    <div class="card">
+      <h2 class="fh">🗑️ Apagar tudo</h2>
+      <p class="sub">Apaga todas as rotas, combustíveis e ajustes deste celular.</p>
+      <button class="ghost danger" id="wipe">Apagar tudo deste celular</button>
+    </div>
+  </section>
+  <p class="note" id="save"></p>
+</main>
+
+<nav class="tabs" role="tablist" id="tabs" hidden>
+  <button role="tab" id="b-dia" aria-selected="true"><i aria-hidden="true">📦</i>Rotas</button>
+  <button role="tab" id="b-comb" aria-selected="false"><i aria-hidden="true">⛽</i>Combustível</button>
+  <button role="tab" id="b-quinz" aria-selected="false"><i aria-hidden="true">💵</i>Quinzenas</button>
+  <button role="tab" id="b-cfg" aria-selected="false"><i aria-hidden="true">⚙️</i>Ajustes</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
