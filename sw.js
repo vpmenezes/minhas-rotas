@@ -1,5 +1,5 @@
 /* Minhas Rotas: funciona sem internet. Troque VERSAO a cada atualização do app. */
-const VERSAO = "mr-2026-12-23b";
+const VERSAO = "mr-2026-12-23c";
 const ARQUIVOS = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./fonts/nunito-latin.woff2",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -12,7 +12,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  const nav = r.mode === "navigate";
+  const u = new URL(r.url);
+  const nav = r.mode === "navigate" && (u.pathname.endsWith("/") || u.pathname.endsWith("/index.html"));
   e.respondWith(caches.open(VERSAO).then(async c => {
     const guardado = await c.match(nav ? "./index.html" : r, {ignoreSearch: nav});
     const rede = fetch(r).then(res => { if (res && res.ok && res.type === "basic") c.put(nav ? "./index.html" : r, res.clone()); return res; }).catch(() => null);
